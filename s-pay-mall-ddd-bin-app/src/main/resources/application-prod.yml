@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8091}
+
+app:
+  config:
+    api-version: v1
+    cross-origin: ${APP_CROSS_ORIGIN:*}
+    group-buy-market:
+      api-url: ${GROUP_BUY_MARKET_API_URL:http://127.0.0.1:8091}
+      notify-url: ${GROUP_BUY_MARKET_NOTIFY_URL:http://127.0.0.1:8080/api/v1/test/group_buy_notify}
+      source: ${GROUP_BUY_MARKET_SOURCE:s01}
+      channel: ${GROUP_BUY_MARKET_CHANNEL:c01}
+
+thread:
+  pool:
+    executor:
+      config:
+        core-pool-size: 20
+        max-pool-size: 50
+        keep-alive-time: 5000
+        block-queue-size: 5000
+        policy: CallerRunsPolicy
+
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml

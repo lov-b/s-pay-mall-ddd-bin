@@ -1,0 +1,95 @@
+server:
+  port: 8080
+
+app:
+  config:
+    api-version: v1
+    cross-origin: '*'
+    group-buy-market:
+      api-url: ${GROUP_BUY_MARKET_API_URL:http://127.0.0.1:8091}
+      notify-type: ${GROUP_BUY_MARKET_NOTIFY_TYPE:mq}
+      notify-url: ${GROUP_BUY_MARKET_NOTIFY_URL:http://127.0.0.1:8080/api/v1/alipay/group_buy_notify}
+      alipay-notify-url: ${ALIPAY_NOTIFY_URL:http://127.0.0.1:8080/api/v1/alipay/alipay_notify_url}
+      source: ${GROUP_BUY_MARKET_SOURCE:s01}
+      channel: ${GROUP_BUY_MARKET_CHANNEL:c01}
+
+thread:
+  pool:
+    executor:
+      config:
+        core-pool-size: 20
+        max-pool-size: 50
+        keep-alive-time: 5000
+        block-queue-size: 5000
+        policy: CallerRunsPolicy
+
+spring:
+  datasource:
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:change_me}
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:13306/s-pay-mall-ddd-market?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  hikari:
+    pool-name: Retail_HikariCP
+    minimum-idle: 15
+    idle-timeout: 180000
+    maximum-pool-size: 25
+    auto-commit: true
+    max-lifetime: 1800000
+    connection-timeout: 30000
+    connection-test-query: SELECT 1
+  type: com.zaxxer.hikari.HikariDataSource
+  rabbitmq:
+    addresses: ${RABBITMQ_ADDRESSES:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:admin}
+    password: ${RABBITMQ_PASSWORD:change_me}
+    listener:
+      simple:
+        prefetch: 1
+    template:
+      delivery-mode: persistent
+    config:
+      producer:
+        topic_order_pay_success:
+          exchange: s_pay_mall_exchange
+          routing_key: topic.order_pay_success
+      consumer:
+        topic_team_success:
+          exchange: group_buy_market_exchange
+          routing_key: topic.team_success
+          queue: s_pay_mall_queue_2_topic_team_success
+        topic_order_pay_success:
+          exchange: s_pay_mall_exchange
+          routing_key: topic.order_pay_success
+          queue: s_pay_mall_queue_2_topic_order_pay_success
+        topic_team_refund:
+          exchange: group_buy_market_exchange
+          routing_key: topic.team_refund
+          queue: s_pay_mall_queue_2_topic_team_refund
+
+mybatis:
+  mapper-locations: classpath:/mybatis/mapper/*.xml
+  config-location: classpath:/mybatis/config/mybatis-config.xml
+
+weixin:
+  config:
+    originalid: ${WEIXIN_ORIGINAL_ID:gh_xxx}
+    token: ${WEIXIN_TOKEN:change_me}
+    app-id: ${WEIXIN_APP_ID:wx_xxx}
+    app-secret: ${WEIXIN_APP_SECRET:change_me}
+    template_id: ${WEIXIN_TEMPLATE_ID:template_xxx}
+
+alipay:
+  enabled: true
+  app_id: ${ALIPAY_APP_ID:your_app_id}
+  merchant_private_key: ${ALIPAY_MERCHANT_PRIVATE_KEY:your_private_key}
+  alipay_public_key: ${ALIPAY_PUBLIC_KEY:your_public_key}
+  notify_url: ${ALIPAY_NOTIFY_URL:http://127.0.0.1:8080/api/v1/alipay/alipay_notify_url}
+  return_url: ${ALIPAY_RETURN_URL:http://127.0.0.1}
+  gatewayUrl: ${ALIPAY_GATEWAY_URL:https://openapi-sandbox.dl.alipaydev.com/gateway.do}
+
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml

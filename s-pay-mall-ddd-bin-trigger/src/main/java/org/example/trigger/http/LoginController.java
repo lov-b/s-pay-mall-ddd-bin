@@ -1,0 +1,133 @@
+package org.example.trigger.http;
+
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.example.api.IAuthService;
+import org.example.api.response.Response;
+import org.example.domain.auth.service.ILoginService;
+import org.example.types.common.Constants;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+
+/**
+ * @ClassName : LoginController
+ * @Description :
+ * @Author : Bingo
+ * @Date: 2025/12/13  22:01
+ */
+@Slf4j
+@RestController
+@CrossOrigin
+@RequestMapping("/api/v1/login/")
+public class LoginController implements IAuthService {
+
+
+    @Resource
+    private ILoginService loginService;
+
+    /**
+     * http://bin.natapp1.cc/api/v1/login/weixin_qrcode_ticket
+     *
+     * @return
+     */
+    @RequestMapping(value = "weixin_qrcode_ticket", method = RequestMethod.GET)
+    @Override
+    public Response<String> weixinQrCodeTicker() {
+        try {
+            String qrCodeTicket = loginService.createQrCodeTicket();
+            log.info("生成微信扫码登录 ticket:{}", qrCodeTicket);
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.SUCCESS.getCode())
+                    .info(Constants.ResponseCode.SUCCESS.getInfo())
+                    .data(qrCodeTicket)
+                    .build();
+        } catch (Exception e) {
+            log.error("生成微信登录 ticket 失败", e);
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.UN_ERROR.getCode())
+                    .info(Constants.ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+    }
+
+    @RequestMapping(value = "weixin_qrcode_ticket_scene", method = RequestMethod.GET)
+    @Override
+    public Response<String> weixinQrCodeTicker(@RequestParam String sceneStr) {
+        try {
+            String qrCodeTicket = loginService.createQrCodeTicket(sceneStr);
+            log.info("生成微信扫码登录 ticket:{}", qrCodeTicket);
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.SUCCESS.getCode())
+                    .info(Constants.ResponseCode.SUCCESS.getInfo())
+                    .data(qrCodeTicket)
+                    .build();
+        } catch (Exception e) {
+            log.error("生成微信扫码登录 ticket 失败", e);
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.UN_ERROR.getCode())
+                    .info(Constants.ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+    }
+
+    /**
+     * http://bin.natapp1.cc/api/v1/login/check_login
+     *
+     * @param ticket
+     * @return
+     */
+    @RequestMapping(value = "check_login", method = RequestMethod.GET)
+    @Override
+    public Response<String> checkLogin(String ticket) {
+        try {
+            String openidToken = loginService.checkLogin(ticket);
+            log.info("扫码检测登录结果 ticket:{} openidToken:{}", ticket, openidToken);
+            if (StringUtils.isNoneBlank(openidToken)) {
+                return Response.<String>builder()
+                        .code(Constants.ResponseCode.SUCCESS.getCode())
+                        .info(Constants.ResponseCode.SUCCESS.getInfo())
+                        .data(openidToken)
+                        .build();
+            } else {
+                return Response.<String>builder()
+                        .code(Constants.ResponseCode.NO_LOGIN.getCode())
+                        .info(Constants.ResponseCode.NO_LOGIN.getInfo())
+                        .build();
+            }
+        } catch (Exception e) {
+            log.error("扫码检测登录结果失败 ticket:{}", ticket, e);
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.UN_ERROR.getCode())
+                    .info(Constants.ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+    }
+
+    @RequestMapping(value = "check_login_scene", method = RequestMethod.GET)
+    @Override
+    public Response<String> checkLogin(@RequestParam String ticket, @RequestParam String sceneStr) {
+        try {
+            String openidToken = loginService.checkLogin(ticket, sceneStr);
+            log.info("扫码检测登录结果 ticket:{} openidToken:{} sceneStr:{}", ticket, openidToken, sceneStr);
+            if (StringUtils.isNotBlank(openidToken)) {
+                return Response.<String>builder()
+                        .code(Constants.ResponseCode.SUCCESS.getCode())
+                        .info(Constants.ResponseCode.SUCCESS.getInfo())
+                        .data(openidToken)
+                        .build();
+            } else {
+                return Response.<String>builder()
+                        .code(Constants.ResponseCode.NO_LOGIN.getCode())
+                        .info(Constants.ResponseCode.NO_LOGIN.getInfo())
+                        .build();
+            }
+        } catch (Exception e) {
+            log.error("扫码检测登录结果失败 ticket:{}", ticket, e);
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.UN_ERROR.getCode())
+                    .info(Constants.ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+    }
+}
